@@ -49,7 +49,7 @@ public final class BankAccount {
     balance -= amount
   }
 
-  func transfer(to receiver: BankAccount, amount: Double) throws {
+  public func transfer(to receiver: BankAccount, amount: Double) throws {
     guard accountNumber != receiver.accountNumber else {
       throw Error.sameAccountTransfer
     }

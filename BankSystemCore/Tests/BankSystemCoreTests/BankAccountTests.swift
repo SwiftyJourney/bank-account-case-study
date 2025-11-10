@@ -62,12 +62,31 @@ struct BankAccountTests {
     }
   }
 
+  @Test func transferToAnotherBankAccountSuccess() throws {
+    let sut = makeSUT()
+    let otherAccount = makeSUT(accountNumber: "456")
+
+    try sut.transfer(to: otherAccount, amount: 200)
+
+    #expect(sut.balance == 800)
+    #expect(otherAccount.balance == 1200)
+  }
+
+  @Test func transferToSameBankAccountFails() throws {
+    let sut = makeSUT()
+    let otherAccount = makeSUT()
+
+    #expect(throws: BankAccount.Error.sameAccountTransfer) {
+      try sut.transfer(to: otherAccount, amount: 200)
+    }
+  }
+
   // MARK: - Helpers
 
-  private func makeSUT(balance: Double = 1000) -> BankAccount {
+  private func makeSUT(accountNumber: String = "123", balance: Double = 1000) -> BankAccount {
     let account = BankAccount(
       owner: "Juan",
-      accountNumber: "123",
+      accountNumber: accountNumber,
       balance: balance
     )
     return account
