@@ -33,7 +33,7 @@ public final class BankAccount {
     balance += amount
   }
 
-  func withdraw(_ amount: Double) throws {
+  public func withdraw(_ amount: Double) throws {
     guard amount > 0 else {
       throw Error.invalidAmount
     }

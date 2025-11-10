@@ -30,6 +30,14 @@ struct BankAccountTests {
     }
   }
 
+  @Test func testWithdrawalSuccess() throws {
+    let sut = makeSUT()
+
+    try sut.withdraw(100)
+
+    #expect(sut.balance == 900)
+  }
+
   // MARK: - Helpers
 
   private func makeSUT() -> BankAccount {
