@@ -7,7 +7,7 @@ import Foundation
 final class BankAccount {
   let owner: String
   let accountNumber: String
-  let balance: Double
+  var balance: Double
 
   enum Error: Swift.Error {
     case insufficientFunds
@@ -27,11 +27,11 @@ final class BankAccount {
   }
 
   func deposit(_ amount: Double) {
-
+    balance += amount
   }
 
   func withdraw(_ amount: Double) {
-
+    balance -= amount
   }
 
   func transfer(to receiver: BankAccount, amount: Double) {
