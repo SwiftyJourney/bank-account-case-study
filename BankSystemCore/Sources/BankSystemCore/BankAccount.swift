@@ -28,7 +28,7 @@ public final class BankAccount {
 
   static var fraudThreshold: Double { 5000 }
 
-  func deposit(_ amount: Double) throws {
+  public func deposit(_ amount: Double) throws {
     guard amount > 0 else { throw Error.invalidAmount }
     balance += amount
   }

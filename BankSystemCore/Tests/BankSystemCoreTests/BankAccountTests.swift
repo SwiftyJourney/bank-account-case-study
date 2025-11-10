@@ -17,4 +17,16 @@ struct BankAccountTests {
     #expect(account.accountNumber == "123")
     #expect(account.balance == 1000)
   }
+
+  @Test func testDepositSuccess() throws {
+    let account = BankAccount(
+      owner: "Juan",
+      accountNumber: "123",
+      balance: 1000
+    )
+
+    try account.deposit(100)
+
+    #expect(account.balance == 1100)
+  }
 }
