@@ -8,12 +8,10 @@ public final class BankAccount {
   public let owner: String
   public let accountNumber: String
   private var _balance: Double
-  private let lock = NSLock()
+  private let queue: DispatchQueue
 
   public var balance: Double {
-    lock.lock()
-    defer { lock.unlock() }
-    return _balance
+    queue.sync { _balance }
   }
 
   public enum Error: Swift.Error {
@@ -31,35 +29,38 @@ public final class BankAccount {
     self.owner = owner
     self.accountNumber = accountNumber
     self._balance = balance
+    self.queue = DispatchQueue(
+      label: "com.banksystem.account.\(accountNumber)",
+      qos: .userInitiated
+    )
   }
 
   static var fraudThreshold: Double { 5000 }
 
   public func deposit(_ amount: Double) throws {
-    lock.lock()
-    defer { lock.unlock() }
-
-    guard amount > 0 else { throw Error.invalidAmount }
-    _balance += amount
+    try queue.sync {
+      guard amount > 0 else { throw Error.invalidAmount }
+      _balance += amount
+    }
   }
 
   public func withdraw(_ amount: Double) throws {
-    lock.lock()
-    defer { lock.unlock() }
+    try queue.sync {
+      guard amount > 0 else {
+        throw Error.invalidAmount
+      }
 
-    guard amount > 0 else {
-      throw Error.invalidAmount
+      guard amount <= _balance else {
+        throw Error.insufficientFunds
+      }
+
+      guard amount < Self.fraudThreshold else {
+        throw Error.fraudAlert
+      }
+
+      _balance -= amount
+
     }
-
-    guard amount <= _balance else {
-      throw Error.insufficientFunds
-    }
-
-    guard amount < Self.fraudThreshold else {
-      throw Error.fraudAlert
-    }
-
-    _balance -= amount
   }
 
   public func transfer(to receiver: BankAccount, amount: Double) throws {
@@ -71,30 +72,27 @@ public final class BankAccount {
     // We use accountNumber to determine the order
     let shouldLockSelfFirst = accountNumber < receiver.accountNumber
 
-    let firstLock = shouldLockSelfFirst ? lock : receiver.lock
-    let secondLock = shouldLockSelfFirst ? receiver.lock : lock
+    let firstQueue = shouldLockSelfFirst ? queue : receiver.queue
+    let secondQueue = shouldLockSelfFirst ? receiver.queue : queue
 
-    firstLock.lock()
-    secondLock.lock()
-    defer {
-      secondLock.unlock()
-      firstLock.unlock()
+    try firstQueue.sync {
+      try secondQueue.sync {
+        // Perform the transfer with both locks held
+        guard amount > 0 else {
+          throw Error.invalidAmount
+        }
+
+        guard amount <= _balance else {
+          throw Error.insufficientFunds
+        }
+
+        guard amount < Self.fraudThreshold else {
+          throw Error.fraudAlert
+        }
+
+        _balance -= amount
+        receiver._balance += amount
+      }
     }
-
-    // Perform the transfer with both locks held
-    guard amount > 0 else {
-      throw Error.invalidAmount
-    }
-
-    guard amount <= _balance else {
-      throw Error.insufficientFunds
-    }
-
-    guard amount < Self.fraudThreshold else {
-      throw Error.fraudAlert
-    }
-
-    _balance -= amount
-    receiver._balance += amount
   }
 }
