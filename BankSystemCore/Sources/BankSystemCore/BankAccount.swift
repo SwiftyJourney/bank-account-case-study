@@ -9,6 +9,13 @@ final class BankAccount {
   let accountNumber: String
   let balance: Double
 
+  enum Error: Swift.Error {
+    case insufficientFunds
+    case invalidAmount
+    case sameAccountTransfer
+    case fraudAlert
+  }
+
   init(
     owner: String,
     accountNumber: String,
