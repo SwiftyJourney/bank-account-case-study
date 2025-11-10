@@ -18,4 +18,16 @@ final class BankAccount {
     self.accountNumber = accountNumber
     self.balance = balance
   }
+
+  func deposit(_ amount: Double) {
+
+  }
+
+  func withdraw(_ amount: Double) {
+
+  }
+
+  func transfer(to receiver: BankAccount, amount: Double) {
+
+  }
 }
