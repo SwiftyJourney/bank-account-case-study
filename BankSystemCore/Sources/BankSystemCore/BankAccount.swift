@@ -1,0 +1,21 @@
+//
+//  Copyright © Juan Francisco Dorado Torres. All rights reserved.
+//
+
+import Foundation
+
+final class BankAccount {
+  let owner: String
+  let accountNumber: String
+  let balance: Double
+
+  init(
+    owner: String,
+    accountNumber: String,
+    balance: Double
+  ) {
+    self.owner = owner
+    self.accountNumber = accountNumber
+    self.balance = balance
+  }
+}
