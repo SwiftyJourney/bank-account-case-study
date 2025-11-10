@@ -29,4 +29,16 @@ struct BankAccountTests {
 
     #expect(account.balance == 1100)
   }
+
+  @Test func testDepositInvalidAmount() throws {
+    let account = BankAccount(
+      owner: "Juan",
+      accountNumber: "123",
+      balance: 1000
+    )
+
+    #expect(throws: BankAccount.Error.invalidAmount) {
+      try account.deposit(-1000)
+    }
+  }
 }

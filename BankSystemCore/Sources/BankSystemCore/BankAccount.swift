@@ -9,7 +9,7 @@ public final class BankAccount {
   public let accountNumber: String
   public private(set) var balance: Double
 
-  enum Error: Swift.Error {
+  public enum Error: Swift.Error {
     case insufficientFunds
     case invalidAmount
     case sameAccountTransfer
