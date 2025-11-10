@@ -26,11 +26,24 @@ final class BankAccount {
     self.balance = balance
   }
 
-  func deposit(_ amount: Double) {
+  func deposit(_ amount: Double) throws {
+    guard amount > 0 else { throw Error.invalidAmount }
     balance += amount
   }
 
-  func withdraw(_ amount: Double) {
+  func withdraw(_ amount: Double) throws {
+    guard amount > 0 else {
+      throw Error.invalidAmount
+    }
+
+    guard amount <= balance else {
+      throw Error.insufficientFunds
+    }
+
+    guard amount < 5000 else {
+      throw Error.fraudAlert
+    }
+
     balance -= amount
   }
 
