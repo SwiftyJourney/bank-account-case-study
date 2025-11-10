@@ -6,78 +6,78 @@ import Testing
 import BankSystemCore
 
 struct BankAccountTests {
-  @Test func testBankAccountInit() {
+  @Test func testBankAccountInit() async {
     let sut = makeSUT()
 
-    #expect(sut.owner == "Juan")
-    #expect(sut.accountNumber == "123")
-    #expect(sut.balance == 1000)
+    await #expect(sut.owner == "Juan")
+    await #expect(sut.accountNumber == "123")
+    await #expect(sut.balance == 1000)
   }
 
-  @Test func testDepositSuccess() throws {
+  @Test func testDepositSuccess() async throws {
     let sut = makeSUT()
 
-    try sut.deposit(100)
+    try await sut.deposit(100)
 
-    #expect(sut.balance == 1100)
+    await #expect(sut.balance == 1100)
   }
 
-  @Test func testDepositInvalidAmount() throws {
+  @Test func testDepositInvalidAmount() async throws {
     let sut = makeSUT()
 
-    #expect(throws: BankAccount.Error.invalidAmount) {
-      try sut.deposit(-1000)
+    await #expect(throws: BankAccount.Error.invalidAmount) {
+      try await sut.deposit(-1000)
     }
   }
 
-  @Test func testWithdrawalSuccess() throws {
+  @Test func testWithdrawalSuccess() async throws {
     let sut = makeSUT()
 
-    try sut.withdraw(100)
+    try await sut.withdraw(100)
 
-    #expect(sut.balance == 900)
+    await #expect(sut.balance == 900)
   }
 
-  @Test func testWithdrawalFailsWithInvalidAmount() throws {
+  @Test func testWithdrawalFailsWithInvalidAmount() async throws {
     let sut = makeSUT()
 
-    #expect(throws: BankAccount.Error.invalidAmount) {
-      try sut.withdraw(-100)
-    }
-  }
-  
-  @Test func testWithdrawalFailsWithInsufficientFunds() throws {
-    let sut = makeSUT()
-
-    #expect(throws: BankAccount.Error.insufficientFunds) {
-      try sut.withdraw(1001)
+    await #expect(throws: BankAccount.Error.invalidAmount) {
+      try await sut.withdraw(-100)
     }
   }
   
-  @Test func testWithdrawalFailsWithAmountOf5000OrHigher() throws {
+  @Test func testWithdrawalFailsWithInsufficientFunds() async throws {
+    let sut = makeSUT()
+
+    await #expect(throws: BankAccount.Error.insufficientFunds) {
+      try await sut.withdraw(1001)
+    }
+  }
+  
+  @Test func testWithdrawalFailsWithAmountOf5000OrHigher() async throws {
     let sut = makeSUT(balance: 10_000)
 
-    #expect(throws: BankAccount.Error.fraudAlert) {
-      try sut.withdraw(5000)
+    await #expect(throws: BankAccount.Error.fraudAlert) {
+      try await sut.withdraw(5000)
     }
   }
 
-  @Test func transferToAnotherBankAccountSuccess() throws {
+  @Test func transferToAnotherBankAccountSuccess() async throws {
     let sut = makeSUT()
     let otherAccount = makeSUT(accountNumber: "456")
 
-    try sut.transfer(to: otherAccount, amount: 200)
+    try await sut.transfer(to: otherAccount, amount: 200)
 
-    #expect(sut.balance == 800)
-    #expect(otherAccount.balance == 1200)
+    await #expect(sut.balance == 800)
+    await #expect(otherAccount.balance == 1200)
   }
 
-  @Test func transferToSameBankAccountFails() throws {
+  @Test func transferToSameBankAccountFails() async throws {
     let sut = makeSUT()
     let otherAccount = makeSUT()
 
-    #expect(throws: BankAccount.Error.sameAccountTransfer) {
-      try sut.transfer(to: otherAccount, amount: 200)
+    await #expect(throws: BankAccount.Error.sameAccountTransfer) {
+      try await sut.transfer(to: otherAccount, amount: 200)
     }
   }
 
