@@ -4,10 +4,10 @@
 
 import Foundation
 
-final class BankAccount {
-  let owner: String
-  let accountNumber: String
-  var balance: Double
+public final class BankAccount {
+  public let owner: String
+  public let accountNumber: String
+  public private(set) var balance: Double
 
   enum Error: Swift.Error {
     case insufficientFunds
@@ -16,7 +16,7 @@ final class BankAccount {
     case fraudAlert
   }
 
-  init(
+  public init(
     owner: String,
     accountNumber: String,
     balance: Double

@@ -15,6 +15,9 @@ let package = Package(
     .target(
       name: "BankSystemCore"
     ),
-
+    .testTarget(
+      name: "BankSystemCoreTests",
+      dependencies: ["BankSystemCore"]
+    )
   ]
 )
