@@ -38,13 +38,37 @@ struct BankAccountTests {
     #expect(sut.balance == 900)
   }
 
+  @Test func testWithdrawalFailsWithInvalidAmount() throws {
+    let sut = makeSUT()
+
+    #expect(throws: BankAccount.Error.invalidAmount) {
+      try sut.withdraw(-100)
+    }
+  }
+  
+  @Test func testWithdrawalFailsWithInsufficientFunds() throws {
+    let sut = makeSUT()
+
+    #expect(throws: BankAccount.Error.insufficientFunds) {
+      try sut.withdraw(1001)
+    }
+  }
+  
+  @Test func testWithdrawalFailsWithAmountOf5000OrHigher() throws {
+    let sut = makeSUT(balance: 10_000)
+
+    #expect(throws: BankAccount.Error.fraudAlert) {
+      try sut.withdraw(5000)
+    }
+  }
+
   // MARK: - Helpers
 
-  private func makeSUT() -> BankAccount {
+  private func makeSUT(balance: Double = 1000) -> BankAccount {
     let account = BankAccount(
       owner: "Juan",
       accountNumber: "123",
-      balance: 1000
+      balance: balance
     )
     return account
   }
